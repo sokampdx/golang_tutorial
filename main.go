@@ -1,31 +1,32 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"net/http"
+)
+
+var shortCourse = "Watch Go crash course"
+var longCourse = "Watch Golang Full Course"
+var reward = "Reward myself with a cheesecake"
+
+var taskItems = []string{shortCourse, longCourse, reward}
 
 func main() {
-	shortCourse := "Watch Go crash course"
-	longCourse := "Watch Golang Full Course"
-	reward := "Reward myself with a cheesecake"
-
-	taskItems := []string{shortCourse, longCourse, reward}
-
 	fmt.Println("####### Welcome to our TodoList App!")
-	printTasks(taskItems)
 
-	taskItems = addTask(taskItems, "Go for a walk")
-	printTasks(taskItems)
+	http.HandleFunc("/", helloUser)
+	http.HandleFunc("/show-tasks", showTasks)
+	http.ListenAndServe(":8080", nil)
 
 }
 
-func printTasks(taskItems []string) {
-	fmt.Println("List of my Todos")
-	for idx, task := range taskItems {
-		// fmt.Println(idx+1, task)
-		fmt.Printf("%d. %s\n", idx+1, task)
+func showTasks(writer http.ResponseWriter, request *http.Request) {
+	for _, task := range taskItems {
+		fmt.Fprintln(writer, task)
 	}
 }
 
-func addTask(taskItems []string, newTask string) []string {
-	updatedTaskItems := append(taskItems, newTask)
-	return updatedTaskItems
+func helloUser(writer http.ResponseWriter, request *http.Request) {
+	greeting := "Hello user, Welcome to our TodoList App!"
+	fmt.Fprintln(writer, greeting)
 }
